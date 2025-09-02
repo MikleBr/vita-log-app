@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Alert } from 'react-native';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ChevronLeft } from 'lucide-react-native';
 
-// Типы данных
 type DocumentDetail = {
   id: string;
   title: string;
@@ -116,6 +116,8 @@ export default function DocumentDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const document = mockDocumentData[id as string];
 
+  const router = useRouter();
+
   const handleDownload = () => {
      Alert.alert(
        'Скачать документ',
@@ -161,7 +163,21 @@ export default function DocumentDetailScreen() {
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         {/* Заголовок документа */}
         <View style={styles.header}>
-          <Text style={styles.documentTitle}>{document.title}</Text>
+          <View style={{
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 4,
+          }}>
+            <TouchableOpacity
+              onPress={() => router.back()}
+            >
+              <ChevronLeft size={32} color="#0f172a" />
+            </TouchableOpacity>
+            <Text style={styles.headerText}>{document.title}</Text>
+          </View>
+        </View>
+        <View style={styles.documentHeader}>
           <View style={styles.headerInfo}>
             <View style={styles.infoRow}>
               <Text style={styles.doctorSpecialty}>{document.doctorSpecialty}</Text>
@@ -196,16 +212,21 @@ const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
   },
+  titleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
   errorText: {
     textAlign: 'center',
     fontSize: 16,
     color: '#ef4444',
     marginTop: 50,
   },
-  header: {
+  documentHeader: {
     backgroundColor: '#ffffff',
     margin: 16,
-    marginBottom: 8,
+    marginVertical: 8,
     borderRadius: 12,
     padding: 20,
     shadowColor: '#000',
@@ -213,6 +234,17 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },
     elevation: 2,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 16,
+  },
+  headerText: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: '#0f172a',
   },
   documentTitle: {
     fontSize: 24,

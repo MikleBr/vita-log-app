@@ -1,50 +1,189 @@
-# Welcome to your Expo app 👋
+# Vita Log Mobile App 📱
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Мобильное приложение для ведения медицинских записей, созданное с использованием [Expo](https://expo.dev) и React Native.
 
-## Get started
+## Возможности
 
-1. Install dependencies
+- 📄 Управление медицинскими документами
+- 📸 Загрузка документов через камеру, галерею или файловую систему
+- 🎭 Нативные анимации и жесты
+- 📱 Кроссплатформенная поддержка (iOS/Android)
+
+## Установка и запуск
+
+1. Установите зависимости:
 
    ```bash
    npm install
    ```
 
-2. Start the app
+2. Запустите приложение:
 
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+3. Выберите способ запуска:
+   - [development build](https://docs.expo.dev/develop/development-builds/introduction/)
+   - [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
+   - [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
+   - [Expo Go](https://expo.dev/go)
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Архитектура проекта
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+mobile-app/
+├── app/                    # Файловая маршрутизация
+│   ├── documents/         # Экраны документов
+│   │   ├── index.tsx     # Список документов
+│   │   └── upload.tsx    # Модальное окно загрузки
+│   └── _layout.tsx       # Корневой layout
+├── components/            # Переиспользуемые компоненты
+├── types/                # TypeScript типы
+└── assets/               # Статические ресурсы
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Переиспользуемые модальные компоненты
 
-## Learn more
+### BaseModal - Универсальный модальный компонент
 
-To learn more about developing your project with Expo, look at the following resources:
+Базовый компонент для создания модальных окон с нативными жестами и анимациями.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+**Особенности:**
+- **Нативные жесты**: Свайп вниз для закрытия модального окна
+- **Плавные анимации**: Независимая анимация overlay и контента
+- **Настраиваемость**: Высота, фон, включение/отключение жестов
+- **Drag handle**: Визуальный индикатор для свайпа
 
-## Join the community
+```tsx
+import BaseModal from '../components/BaseModal';
 
-Join our community of developers creating universal apps.
+<BaseModal 
+  isVisible={isVisible} 
+  onClose={onClose}
+  modalHeight={450}
+  backgroundColor="#1C1C1E"
+  enablePanGesture={true}
+  showDragHandle={true}
+>
+  {/* Ваш контент */}
+</BaseModal>
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### UploadDocumentsModal - Загрузка документов
+
+Модальное окно для загрузки документов с тремя способами выбора.
+
+**Особенности:**
+- **Три способа загрузки**:
+  - 📸 Камера - съемка документа
+  - 🖼️ Галерея - выбор из фотогалереи
+  - 📁 Файлы - выбор любого файла
+- **Обработка разрешений**: Автоматический запрос разрешений
+- **Индикатор загрузки**: Показывает процесс загрузки
+
+```tsx
+import UploadDocumentsModal from './app/documents/upload';
+
+function MyComponent() {
+  const handleDocumentSelected = (document: UploadedDocument) => {
+    console.log('Выбран документ:', document);
+    // Обработка загруженного документа
+  };
+
+  return (
+    <UploadDocumentsModal
+      isVisible={isVisible}
+      onClose={() => setIsVisible(false)}
+      onDocumentSelected={handleDocumentSelected}
+    />
+  );
+}
+```
+
+### ShareQRModal - QR-код для шаринга
+
+Модальное окно с QR-кодом для быстрого доступа к контенту.
+
+**Особенности:**
+- **QR-код генерация**: Автоматическое создание QR-кода из URL
+- **Копирование в буфер**: Кнопка для копирования ссылки
+- **Системный шаринг**: Интеграция с нативным API Share
+- **Настраиваемость**: Заголовок, описание, URL
+
+```tsx
+import ShareQRModal from '../components/ShareQRModal';
+
+<ShareQRModal
+  isVisible={isVisible}
+  onClose={() => setIsVisible(false)}
+  title="Поделиться документом"
+  description="Отсканируйте QR-код для быстрого доступа"
+  url="https://example.com/document/123"
+/>
+```
+
+### Типы данных
+
+```tsx
+interface UploadedDocument {
+  uri: string;        // Путь к файлу
+  name: string;       // Имя файла
+  type: string;       // MIME тип
+  size?: number;      // Размер в байтах
+}
+
+interface BaseModalProps {
+  isVisible: boolean;
+  onClose: () => void;
+  children: ReactNode;
+  modalHeight?: number;
+  enablePanGesture?: boolean;
+  showDragHandle?: boolean;
+  backgroundColor?: string;
+}
+```
+
+## Зависимости
+
+### Основные
+- **expo**: ~53.0.22 - Фреймворк для React Native
+- **react-native**: 0.79.6 - Основа мобильного приложения
+- **expo-router**: ~5.1.5 - Файловая маршрутизация
+
+### Медиа и файлы
+- **expo-image-picker**: Работа с камерой и галереей
+- **expo-document-picker**: Выбор файлов
+- **expo-media-library**: Доступ к медиабиблиотеке
+- **expo-clipboard**: Работа с буфером обмена
+
+### Анимации и жесты
+- **react-native-reanimated**: ~3.17.4 - Производительные анимации
+- **react-native-gesture-handler**: ~2.24.0 - Обработка жестов
+
+### UI и QR
+- **lucide-react-native**: ^0.542.0 - Иконки
+- **@expo/vector-icons**: ^14.1.0 - Дополнительные иконки
+- **react-native-qrcode-svg**: Генерация QR-кодов
+- **react-native-svg**: SVG поддержка для QR-кодов
+
+## Разработка
+
+Проект использует TypeScript для типизации и Expo Router для навигации. Стили написаны с использованием StyleSheet API React Native.
+
+### Основные команды
+
+```bash
+# Разработка
+npm start              # Запуск dev сервера
+npm run android        # Запуск на Android
+npm run ios           # Запуск на iOS
+npm run web           # Запуск в браузере
+
+# Качество кода
+npm run lint          # Проверка кода
+```
+
+## Лицензия
+
+Частный проект
